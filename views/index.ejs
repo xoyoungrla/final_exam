@@ -1,0 +1,93 @@
+<%- include('partials/header') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">보드게임 룰북 아카이브</h1>
+    <p class="text-muted mb-0">게임 이름이나 태그를 검색하고, 플레이 인원·장르별로 룰북과 영상을 찾아보세요.</p>
+  </div>
+  <span class="badge text-bg-secondary fs-6">총 <%= games.length %>개 게임</span>
+</div>
+
+<form method="GET" action="/" class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <div class="row g-2">
+      <div class="col-md-5">
+        <label for="q" class="form-label small text-muted mb-1">검색어 (제목, 소개, 태그)</label>
+        <input
+          type="text"
+          id="q"
+          name="q"
+          class="form-control"
+          placeholder="예: 쿠, 스플렌더, 심리전"
+          value="<%= filters.q %>"
+        />
+      </div>
+      <div class="col-md-3">
+        <label for="players" class="form-label small text-muted mb-1">플레이 인원수</label>
+        <select id="players" name="players" class="form-select">
+          <option value="">전체 인원</option>
+          <% for (let p = 1; p <= 10; p++) { %>
+            <option value="<%= p %>" <%= Number(filters.players) === p ? 'selected' : '' %>><%= p %>인 플레이 가능</option>
+          <% } %>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="category" class="form-label small text-muted mb-1">장르</label>
+        <select id="category" name="category" class="form-select">
+          <option value="">전체 장르</option>
+          <% categories.forEach(cat => { %>
+            <option value="<%= cat.id %>" <%= Number(filters.category) === cat.id ? 'selected' : '' %>>
+              <%= cat.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end gap-1">
+        <button type="submit" class="btn btn-dark w-100">검색</button>
+        <a href="/" class="btn btn-outline-secondary">초기화</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<% if (games.length === 0) { %>
+  <div class="alert alert-info text-center py-5">
+    조건에 맞는 보드게임이 없습니다. 검색 조건을 바꾸거나 새 게임을 등록해 보세요.
+  </div>
+<% } else { %>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <% games.forEach(g => { %>
+      <div class="col">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="badge text-bg-primary"><%= g.category_name %></span>
+              <span class="badge text-bg-light border text-dark">
+                <%= g.min_players %>~<%= g.max_players %>인 · 약 <%= g.play_time %>분
+              </span>
+            </div>
+            <h2 class="h5 card-title fw-bold mb-2">
+              <a href="/games/<%= g.id %>" class="text-decoration-none text-dark stretched-link">
+                <%= g.title %>
+              </a>
+            </h2>
+            <p class="card-text text-secondary small flex-grow-1"><%= g.summary %></p>
+            <% if (g.tags_text) { %>
+              <div class="mt-3 pt-2 border-top position-relative" style="z-index: 2;">
+                <% g.tags_text.split(',').forEach(tag => { %>
+                  <a href="/?q=<%= encodeURIComponent(tag.trim()) %>" class="badge rounded-pill text-bg-light border text-decoration-none me-1">
+                    #<%= tag.trim() %>
+                  </a>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

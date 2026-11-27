@@ -1,0 +1,145 @@
+<%- include('partials/header') %>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold mb-3">
+          <%= mode === 'edit' ? '보드게임 룰북 수정' : '새 보드게임 등록' %>
+        </h1>
+
+        <% if (error) { %>
+          <div class="alert alert-danger"><%= error %></div>
+        <% } %>
+
+        <form method="POST" action="<%= mode === 'edit' ? `/games/${game.id}/edit` : '/games' %>">
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label for="title" class="form-label fw-semibold">게임 이름 *</label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                class="form-control"
+                required
+                placeholder="예: 스플렌더 (Splendor)"
+                value="<%= game.title || '' %>"
+              />
+            </div>
+            <div class="col-md-4">
+              <label for="category_id" class="form-label fw-semibold">장르 *</label>
+              <select id="category_id" name="category_id" class="form-select" required>
+                <% categories.forEach(cat => { %>
+                  <option value="<%= cat.id %>" <%= Number(game.category_id) === cat.id ? 'selected' : '' %>>
+                    <%= cat.name %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="summary" class="form-label fw-semibold">가벼운 한 줄 소개 *</label>
+            <input
+              type="text"
+              id="summary"
+              name="summary"
+              class="form-control"
+              required
+              placeholder="예: 보석을 모아 발전 카드를 구매하는 전략 카드게임"
+              value="<%= game.summary || '' %>"
+            />
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="min_players" class="form-label fw-semibold">최소 인원 *</label>
+              <input
+                type="number"
+                id="min_players"
+                name="min_players"
+                class="form-control"
+                min="1"
+                max="30"
+                required
+                value="<%= game.min_players || 2 %>"
+              />
+            </div>
+            <div class="col-md-4">
+              <label for="max_players" class="form-label fw-semibold">최대 인원 *</label>
+              <input
+                type="number"
+                id="max_players"
+                name="max_players"
+                class="form-control"
+                min="1"
+                max="30"
+                required
+                value="<%= game.max_players || 4 %>"
+              />
+            </div>
+            <div class="col-md-4">
+              <label for="play_time" class="form-label fw-semibold">플레이 시간(분)</label>
+              <input
+                type="number"
+                id="play_time"
+                name="play_time"
+                class="form-control"
+                min="1"
+                max="600"
+                value="<%= game.play_time || 30 %>"
+              />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="rule_text" class="form-label fw-semibold">핵심 룰 요약 *</label>
+            <textarea
+              id="rule_text"
+              name="rule_text"
+              rows="6"
+              class="form-control"
+              required
+              placeholder="준비물, 차례 진행 방식, 승리 조건을 적어주세요."
+            ><%= game.rule_text || '' %></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label for="youtube_url" class="form-label fw-semibold">유튜브 룰 설명 영상 URL</label>
+            <input
+              type="url"
+              id="youtube_url"
+              name="youtube_url"
+              class="form-control"
+              placeholder="https://www.youtube.com/watch?v=... 또는 https://youtu.be/..."
+              value="<%= game.youtube_url || '' %>"
+            />
+          </div>
+
+          <div class="mb-4">
+            <label for="tags_text" class="form-label fw-semibold">특징 태그 (쉼표로 구분)</label>
+            <input
+              type="text"
+              id="tags_text"
+              name="tags_text"
+              class="form-control"
+              placeholder="예: 입문추천, 심리전, 휴대성좋음"
+              value="<%= game.tags_text || '' %>"
+            />
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="<%= mode === 'edit' ? `/games/${game.id}` : '/' %>" class="btn btn-outline-secondary">취소</a>
+            <button type="submit" class="btn btn-primary">
+              <%= mode === 'edit' ? '수정 내용 저장' : '게임 등록하기' %>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
